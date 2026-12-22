@@ -1,15 +1,15 @@
-// Kastel para computador (Electron).
-// Abre o Kastel publicado (https://kastel.web.app) numa janela própria, com login, regras e transmissões
-// iguais às do site. O app acrescenta o que o navegador não dá sozinho num app: um seletor de tela/janela
-// para a captura, permissões só para o Kastel, atalhos de recarregar/zoom/tela cheia e aviso de versão nova.
+// Kastel for desktop (Electron).
+// Opens the published Kastel (https://kastel.web.app) in its own window, working exactly like the website.
+// The app adds what a browser gives for free and a bare app window doesn't: a screen/window picker for
+// capture, permissions for Kastel only, reload/zoom/fullscreen shortcuts and a new-version notice.
 const { app, BrowserWindow, Menu, shell, session, desktopCapturer, ipcMain, dialog, systemPreferences, net } = require('electron');
 const path = require('node:path');
 
 const START = 'https://kastel.web.app/';
 const REPO = 'iagolirapasssos/kastel-desktop';
-// Páginas do próprio Kastel (abrem dentro do app).
+// Kastel's own pages (open inside the app).
 const KASTEL_HOSTS = new Set(['kastel.web.app', 'kastel.firebaseapp.com']);
-// Login com Google pelo Firebase (abre numa janelinha do app, como o pop-up no navegador).
+// Google sign-in through Firebase, used by older versions of the site (opens in a small app window, like the browser pop-up).
 const AUTH_HOSTS = new Set(['apps-educacionais.firebaseapp.com', 'apps-educacionais.web.app', 'accounts.google.com', 'accounts.youtube.com']);
 const isAuthHost = h => AUTH_HOSTS.has(h) || /(^|\.)google\.com(\.[a-z]{2})?$/.test(h) || /(^|\.)gstatic\.com$/.test(h);
 const PERMS = new Set(['media', 'display-capture', 'fullscreen', 'clipboard-sanitized-write', 'fileSystem', 'speaker-selection', 'window-management']);
@@ -20,8 +20,8 @@ const isKastel = u => { const x = parse(u); return !!x && x.protocol === 'https:
 const isAuth = u => { const x = parse(u); return !!x && x.protocol === 'https:' && isAuthHost(x.hostname); };
 const openOutside = u => { const x = parse(u); if (x && (x.protocol === 'https:' || x.protocol === 'mailto:')) shell.openExternal(x.href); };
 
-// O Google recusa login em navegadores "embutidos" que se anunciam como Electron. O app se apresenta
-// com o identificador padrão do Chrome da mesma versão, sem o nome do Electron.
+// Google refuses sign-in in "embedded" browsers that announce themselves as Electron. The app presents
+// the standard Chrome user agent of the same version, without the Electron name.
 function chromeUA() {
   const major = (process.versions.chrome || '140').split('.')[0];
   const plat = process.platform === 'win32' ? 'Windows NT 10.0; Win64; x64'
@@ -60,16 +60,16 @@ function createWindow() {
   });
   main.once('ready-to-show', () => main.show());
   main.loadURL(START);
-  // Sem internet: página local com "Tentar de novo".
+  // No internet: local page with "Try again".
   main.webContents.on('did-fail-load', (e, code, desc, url, isMain) => {
-    if (!isMain || code === -3) return; // -3: navegação cancelada (normal em redirecionamentos)
+    if (!isMain || code === -3) return; // -3: navigation cancelled (normal during redirects)
     main.loadFile(path.join(__dirname, 'offline.html'), { query: { u: isKastel(url) ? url : START } });
   });
   main.on('closed', () => { main = null; });
   if (SMOKE) smoke();
 }
 
-/* ---------- segurança de navegação: só o Kastel e o login do Google abrem no app ---------- */
+/* ---------- navigation safety: only Kastel and Google sign-in open inside the app ---------- */
 app.on('web-contents-created', (e, wc) => {
   wc.on('will-navigate', (ev, url) => {
     if (isKastel(url) || isAuth(url) || url.startsWith('file://')) return;
@@ -81,21 +81,21 @@ app.on('web-contents-created', (e, wc) => {
   });
   wc.on('will-attach-webview', ev => ev.preventDefault());
   wc.setWindowOpenHandler(({ url, frameName }) => {
-    // Janela do teleprompter (o Kastel abre em branco e desenha nela).
+    // Teleprompter window (Kastel opens it blank and draws into it).
     if ((url === 'about:blank' || url === '') && isKastel(wc.getURL())) {
       return { action: 'allow', overrideBrowserWindowOptions: { width: 900, height: 520, title: 'Kastel Teleprompter', backgroundColor: '#0b0c0e', autoHideMenuBar: true, icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: { sandbox: true, contextIsolation: true } } };
     }
-    // Login com Google (pop-up do Firebase).
+    // Google sign-in (Firebase pop-up).
     if (isAuth(url)) {
       return { action: 'allow', overrideBrowserWindowOptions: { width: 520, height: 680, autoHideMenuBar: true, backgroundColor: '#ffffff', webPreferences: { sandbox: true, contextIsolation: true } } };
     }
-    // Políticas, termos e qualquer outro link: no navegador padrão.
+    // Policies, terms and any other link: in the default browser.
     openOutside(url);
     return { action: 'deny' };
   });
 });
 
-/* ---------- permissões: câmera, microfone e captura de tela só para o Kastel ---------- */
+/* ---------- permissions: camera, microphone and screen capture for Kastel only ---------- */
 function setupPermissions() {
   const ses = session.defaultSession;
   ses.setPermissionRequestHandler(async (wc, permission, callback, details) => {
@@ -111,7 +111,7 @@ function setupPermissions() {
     callback(true);
   });
   ses.setPermissionCheckHandler((wc, permission, origin) => isKastel(origin) && PERMS.has(permission));
-  // Seletor de tela, janela ou aba para o getDisplayMedia do Kastel. No macOS 15+ usa o seletor do sistema.
+  // Screen, window or tab picker for Kastel's getDisplayMedia. On macOS 15+ the system picker is used.
   ses.setDisplayMediaRequestHandler((request, callback) => {
     if (!isKastel(request.securityOrigin || (request.frame && request.frame.url) || '')) return callback({});
     openPicker(request, callback);
@@ -142,7 +142,7 @@ async function openPicker(request, callback) {
     const src = choice && sources.find(s => s.id === choice.id);
     if (src) {
       const streams = { video: src };
-      // Som do computador: o Windows entrega o áudio do sistema junto com a tela inteira.
+      // Computer audio: Windows delivers the system audio together with the entire screen.
       if (request.audioRequested && choice.audio && process.platform === 'win32' && src.id.startsWith('screen:')) streams.audio = 'loopback';
       finish(streams);
     } else finish({});
@@ -157,10 +157,10 @@ async function openPicker(request, callback) {
   return picker;
 }
 
-/* ---------- informações para o site (o Kastel esconde o "Baixar app" quando roda aqui) ---------- */
+/* ---------- information for the site (Kastel hides "Get the app" when it runs here) ---------- */
 ipcMain.on('kd:info', ev => { ev.returnValue = { version: app.getVersion(), platform: process.platform }; });
 
-/* ---------- menu e atalhos ---------- */
+/* ---------- menu and shortcuts ---------- */
 function setupMenu() {
   const go = p => main && main.loadURL(new URL(p, START).href);
   const help = { label: L.help, submenu: [
@@ -171,18 +171,18 @@ function setupMenu() {
     { label: L.about, click: () => dialog.showMessageBox(main, { type: 'info', title: L.about, message: 'Kastel', detail: L.aboutD(app.getVersion()), icon: path.join(__dirname, 'build', 'icon.png') }) }
   ] };
   if (process.platform === 'darwin') {
-    // No Mac o menu fica no topo da tela e não atrapalha os atalhos Alt (Option) do Kastel.
+    // On the Mac the menu sits at the top of the screen and doesn't get in the way of Kastel's Alt (Option) shortcuts.
     Menu.setApplicationMenu(Menu.buildFromTemplate([
       { role: 'appMenu' }, { role: 'editMenu' },
       { label: 'Kastel', submenu: [{ label: L.home, click: () => go('/home') }, { label: L.studio, click: () => go('/studio') }, { type: 'separator' }, { role: 'reload', label: L.reload }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
       { role: 'windowMenu' }, help
     ]));
   } else {
-    // Windows e Linux: sem barra de menu, porque o Kastel usa Alt+letra (Alt+R grava) e o Alt abriria o menu.
+    // Windows and Linux: no menu bar, because Kastel uses Alt+letter (Alt+R records) and Alt would open the menu.
     Menu.setApplicationMenu(null);
   }
 }
-// Atalhos que um navegador teria: F5/Ctrl+R recarrega, F11 tela cheia, Ctrl + = − 0 zoom, F1 ajuda do app.
+// Shortcuts a browser would have: F5/Ctrl+R reload, F11 fullscreen, Ctrl + = − 0 zoom, F1 app help.
 function shortcuts(wc) {
   wc.on('before-input-event', (ev, i) => {
     if (i.type !== 'keyDown' || process.platform === 'darwin') return;
@@ -209,7 +209,7 @@ function helpMenu(wc) {
 }
 app.on('web-contents-created', (e, wc) => shortcuts(wc));
 
-/* ---------- versão nova ---------- */
+/* ---------- new version ---------- */
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 async function checkUpdate(manual) {
   try {
@@ -226,7 +226,7 @@ async function checkUpdate(manual) {
   }
 }
 
-/* ---------- teste automático (CI): KASTEL_SMOKE=1 ---------- */
+/* ---------- automatic test (CI): KASTEL_SMOKE=1 ---------- */
 function smoke() {
   const fail = m => { console.error('smoke FAIL:', m); app.exit(1); };
   const timer = setTimeout(() => fail('timeout'), 60000);
@@ -238,8 +238,11 @@ function smoke() {
       if (!KASTEL_HOSTS.has(info.host)) return fail('not on Kastel: ' + info.host);
       if (!info.desk) return fail('kastelDesktop bridge missing');
       if (/Electron/i.test(info.ua)) return fail('user agent still says Electron');
-      // Login com Google: o pop-up do Firebase precisa chegar à página de e-mail do Google, sem a recusa
-      // "este navegador ou app pode não ser seguro".
+      // Google sign-in (only on versions of the site that still have it): the Firebase pop-up must reach Google's
+      // email page, without the "this browser or app may not be secure" refusal.
+      const hasSignIn = await main.webContents.executeJavaScript('!!document.getElementById("gIn")');
+      console.log('smoke sign-in button:', hasSignIn);
+      if (hasSignIn) {
       const popup = new Promise(res => app.once('browser-window-created', (ev, w) => res(w)));
       await main.webContents.executeJavaScript('document.getElementById("gIn") && document.getElementById("gIn").click()', true);
       const pw = await Promise.race([popup, new Promise(r => setTimeout(() => r(null), 15000))]);
@@ -252,7 +255,7 @@ function smoke() {
         if (i % 4 === 0) console.log('smoke popup at:', u.split('?')[0], pw.webContents.isLoading() ? '(loading)' : '');
         if (/^https:\/\/accounts\.google\.com\//.test(u) && !pw.webContents.isLoading()) {
           g = await pw.webContents.executeJavaScript('({ url: location.href.split("?")[0], email: !!document.querySelector("#identifierId, input[name=identifier], input[type=email], input[autocomplete=username]"), text: document.body.innerText.slice(0, 300) })').catch(() => null);
-          if (g && !g.email && !/rejected|disallowed/.test(g.url)) { if (i % 4 === 0) console.log('smoke google page:', JSON.stringify({ url: g.url, text: g.text.slice(0, 120) })); g = null; } // ainda carregando
+          if (g && !g.email && !/rejected|disallowed/.test(g.url)) { if (i % 4 === 0) console.log('smoke google page:', JSON.stringify({ url: g.url, text: g.text.slice(0, 120) })); g = null; } // still loading
         }
       }
       console.log('smoke google:', JSON.stringify(g && { url: g.url, email: g.email, text: g.text.slice(0, 80) }));
@@ -260,12 +263,13 @@ function smoke() {
       if (/rejected|disallowed/.test(g.url) || /not be secure|não seja seguro|no sea seguro|disallowed_useragent/i.test(g.text)) return fail('Google refused sign-in in the app');
       if (!g.email) return fail('Google e-mail field missing');
       if (!pw.isDestroyed()) pw.close();
-      // Seletor de tela com fontes falsas: abre, lista e devolve a escolhida.
+      }
+      // Screen picker with fake sources: opens, lists them and returns the chosen one.
       const fake = { securityOrigin: START, audioRequested: true, frame: null };
       const got = await new Promise(res => {
         const orig = desktopCapturer.getSources;
         desktopCapturer.getSources = async () => [
-          { id: 'screen:1:0', name: 'Tela 1', thumbnail: null },
+          { id: 'screen:1:0', name: 'Screen 1', thumbnail: null },
           { id: 'window:42:0', name: 'Janela <b>teste</b>', thumbnail: null }
         ];
         openPicker(fake, s => { desktopCapturer.getSources = orig; res(s); }).then(async w => {
@@ -291,7 +295,7 @@ function smoke() {
   });
 }
 
-/* ---------- início ---------- */
+/* ---------- start ---------- */
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (main) { if (main.isMinimized()) main.restore(); main.focus(); } });

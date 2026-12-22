@@ -1,4 +1,4 @@
-// Seletor de tela/janela: só pede a lista e devolve a escolha.
+// Screen/window picker: only asks for the list and returns the choice.
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('picker', Object.freeze({
   sources: () => ipcRenderer.invoke('kd:sources'),

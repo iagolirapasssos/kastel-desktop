@@ -1,8 +1,8 @@
 name: Build desktop apps and release
 
-# A cada push na main com uma versão nova no package.json (por exemplo depois de `npm version minor`),
-# monta os apps de Windows, macOS e Linux e publica uma Release vX.Y.Z com nomes de arquivo fixos.
-# Os links "releases/latest/download/<arquivo>" do site sempre apontam para a versão mais nova.
+# On every push to main with a new version in package.json (for example after `npm version minor`),
+# builds the Windows, macOS and Linux apps and publishes a vX.Y.Z Release with fixed file names.
+# The site's "releases/latest/download/<file>" links always point to the newest version.
 on:
   push:
     branches: [main]
@@ -39,8 +39,8 @@ jobs:
           fi
 
   smoke:
-    # Sempre: abre o app de verdade (Linux, tela virtual) em kastel.web.app e confere a ponte com o site,
-    # o identificador do navegador, o login do Google e o seletor de tela.
+      # Always: opens the real app (Linux, virtual display) on kastel.web.app and checks the bridge with the site,
+      # the browser user agent, Google sign-in (if the site still has it) and the screen picker.
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -124,17 +124,17 @@ jobs:
       - name: Publish the release (creates the tag)
         run: |
           cd out
-          NOTES="Kastel para computador ${TAG}.
+          NOTES="Kastel for desktop ${TAG}.
 
-          - Windows: Kastel-Windows-Setup.exe (instalador) ou Kastel-Windows-Portable.exe (sem instalar)
-          - macOS (Intel e Apple Silicon): Kastel-macOS.dmg. Na primeira vez: clique direito no app > Abrir.
-          - Linux: Kastel-Linux.AppImage (dê permissão de execução) ou Kastel-Linux.deb (Ubuntu, Debian, Mint)
+          - Windows: Kastel-Windows-Setup.exe (installer) or Kastel-Windows-Portable.exe (no install)
+          - macOS (Intel and Apple Silicon): Kastel-macOS.dmg. The first time: right-click the app > Open.
+          - Linux: Kastel-Linux.AppImage (make it executable) or Kastel-Linux.deb (Ubuntu, Debian, Mint)
 
-          O app abre o Kastel (kastel.web.app) com a sua conta; precisa de internet."
+          The app opens Kastel (kastel.web.app); it needs the internet."
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$TAG" Kastel-* SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
             gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" Kastel-* SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --title "Kastel para computador ${TAG}" --notes "$NOTES" --latest
+              --title "Kastel for desktop ${TAG}" --notes "$NOTES" --latest
           fi

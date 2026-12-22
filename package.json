@@ -1,8 +1,9 @@
 {
   "name": "kastel-desktop",
   "productName": "Kastel",
-  "version": "1.0.0",
-  "description": "Kastel para computador: estúdio de gravação e transmissão de tela (kastel.web.app).",
+  "version": "1.0.1",
+  "description": "Kastel for desktop: free, open-source screen recording and streaming studio (kastel.web.app).",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "author": "Francisco Iago Lira Passos",
   "homepage": "https://kastel.web.app/",
   "private": true,
@@ -20,33 +21,71 @@
     "appId": "app.web.kastel.desktop",
     "productName": "Kastel",
     "copyright": "Copyright (c) 2026 Francisco Iago Lira Passos",
-    "directories": { "output": "release", "buildResources": "build" },
-    "files": ["main.cjs", "preload.cjs", "picker-preload.cjs", "picker.html", "picker.js", "offline.html", "offline.js", "build/icon.png", "package.json"],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "picker-preload.cjs",
+      "picker.html",
+      "picker.js",
+      "offline.html",
+      "offline.js",
+      "build/icon.png",
+      "package.json"
+    ],
     "icon": "build/icon.png",
     "afterPack": "./adhoc-sign.cjs",
-    "win": { "target": ["nsis", "portable"], "icon": "build/icon.png" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "artifactName": "Kastel-Windows-Setup.${ext}" },
-    "portable": { "artifactName": "Kastel-Windows-Portable.${ext}" },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Kastel-Windows-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Kastel-Windows-Portable.${ext}"
+    },
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
       "category": "public.app-category.video",
       "identity": null,
       "hardenedRuntime": false,
       "artifactName": "Kastel-macOS.${ext}",
       "extendInfo": {
-        "NSCameraUsageDescription": "O Kastel usa a câmera quando você adiciona uma câmera à cena.",
-        "NSMicrophoneUsageDescription": "O Kastel usa o microfone quando você adiciona um microfone ao estúdio.",
-        "NSScreenCaptureUsageDescription": "O Kastel grava a tela ou a janela que você escolher."
+        "NSCameraUsageDescription": "Kastel uses the camera when you add a camera to a scene.",
+        "NSMicrophoneUsageDescription": "Kastel uses the microphone when you add a microphone to the studio.",
+        "NSScreenCaptureUsageDescription": "Kastel records the screen or window you choose."
       }
     },
     "linux": {
-      "target": ["AppImage", "deb"],
+      "target": [
+        "AppImage",
+        "deb"
+      ],
       "category": "AudioVideo",
       "maintainer": "Francisco Iago Lira Passos <4522963+iagolirapasssos@users.noreply.github.com>",
-      "synopsis": "Estúdio de gravação e transmissão de tela",
+      "synopsis": "Screen recording and streaming studio",
       "artifactName": "Kastel-Linux.${ext}"
     },
     "publish": null
   },
-  "repository": { "type": "git", "url": "https://github.com/iagolirapasssos/kastel-desktop.git" }
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iagolirapasssos/kastel-desktop.git"
+  }
 }

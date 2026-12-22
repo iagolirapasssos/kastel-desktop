@@ -1,4 +1,4 @@
-// Seletor de tela ou janela do Kastel para computador. Nomes de janelas vêm de outros apps: só textContent.
+// Screen or window picker for Kastel for desktop. Window names come from other apps: textContent only.
 (() => {
   const lang = (navigator.language || 'en').toLowerCase();
   const T = /^pt/.test(lang) ? { t: 'O que você quer capturar?', h: 'Escolha uma tela inteira ou uma janela. O Kastel só vê o que você escolher.', s: 'Tela inteira', w: 'Janela', a: 'Compartilhar o som do computador', ok: 'Compartilhar', c: 'Cancelar', none: 'Nada encontrado. No macOS, libere o Kastel em Ajustes do Sistema > Privacidade e Segurança > Gravação de Tela e abra o app de novo.', screen: n => 'Tela ' + n }
