@@ -36,7 +36,7 @@ Os links acima sempre apontam para a versão mais nova. Cada versão também tra
 
 1. Mude a versão: `npm version patch` (ou `minor`, `major`).
 2. Faça push na `main`.
-3. O workflow **Build desktop apps and release** monta os três sistemas (no Linux, abre o app de verdade e testa o login no site, a ponte com o site e o seletor de tela), junta os arquivos e publica a Release `vX.Y.Z` com a tag.
+3. O workflow **Build desktop apps and release** abre o app de verdade no Linux (testa a ponte com o site, o identificador do navegador, a página de login do Google e o seletor de tela), monta os três sistemas e publica a Release `vX.Y.Z` com a tag. Em todo push o teste roda; a montagem só quando a versão ainda não foi publicada.
 
 Também dá para rodar à mão em Actions > Build desktop apps and release > Run workflow.
 

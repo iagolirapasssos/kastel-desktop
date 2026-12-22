@@ -38,8 +38,23 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
+  smoke:
+    # Sempre: abre o app de verdade (Linux, tela virtual) em kastel.web.app e confere a ponte com o site,
+    # o identificador do navegador, o login do Google e o seletor de tela.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: KASTEL_SMOKE=1 xvfb-run -a npx electron . --no-sandbox
+
   build:
-    needs: check
+    needs: [check, smoke]
     if: needs.check.outputs.published == 'false'
     strategy:
       fail-fast: false
@@ -69,9 +84,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: 'Smoke test on Linux - opens kastel.web.app, checks the bridge, the user agent and the screen picker'
-        if: runner.os == 'Linux'
-        run: KASTEL_SMOKE=1 xvfb-run -a npx electron . --no-sandbox
       - name: Build
         run: npx electron-builder ${{ matrix.target }} --publish never
       - name: Check the files

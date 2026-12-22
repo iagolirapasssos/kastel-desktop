@@ -238,6 +238,27 @@ function smoke() {
       if (!KASTEL_HOSTS.has(info.host)) return fail('not on Kastel: ' + info.host);
       if (!info.desk) return fail('kastelDesktop bridge missing');
       if (/Electron/i.test(info.ua)) return fail('user agent still says Electron');
+      // Login com Google: o pop-up do Firebase precisa chegar à página de e-mail do Google, sem a recusa
+      // "este navegador ou app pode não ser seguro".
+      const popup = new Promise(res => app.once('browser-window-created', (ev, w) => res(w)));
+      await main.webContents.executeJavaScript('document.getElementById("gIn") && document.getElementById("gIn").click()', true);
+      const pw = await Promise.race([popup, new Promise(r => setTimeout(() => r(null), 15000))]);
+      if (!pw) return fail('login pop-up did not open');
+      let g = null;
+      for (let i = 0; i < 40 && !g; i++) {
+        await new Promise(r => setTimeout(r, 750));
+        if (pw.isDestroyed()) break;
+        const u = pw.webContents.getURL();
+        if (/^https:\/\/accounts\.google\.com\//.test(u) && !pw.webContents.isLoading()) {
+          g = await pw.webContents.executeJavaScript('({ url: location.href.split("?")[0], email: !!document.querySelector("input[type=email]"), text: document.body.innerText.slice(0, 300) })').catch(() => null);
+          if (g && !g.email && !/rejected|disallowed/.test(g.url)) g = null; // ainda carregando
+        }
+      }
+      console.log('smoke google:', JSON.stringify(g));
+      if (!g) return fail('Google sign-in page did not load');
+      if (/rejected|disallowed/.test(g.url) || /not be secure|não seja seguro|no sea seguro|disallowed_useragent/i.test(g.text)) return fail('Google refused sign-in in the app');
+      if (!g.email) return fail('Google e-mail field missing');
+      if (!pw.isDestroyed()) pw.close();
       // Seletor de tela com fontes falsas: abre, lista e devolve a escolhida.
       const fake = { securityOrigin: START, audioRequested: true, frame: null };
       const got = await new Promise(res => {
