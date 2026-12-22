@@ -249,9 +249,10 @@ function smoke() {
         await new Promise(r => setTimeout(r, 750));
         if (pw.isDestroyed()) break;
         const u = pw.webContents.getURL();
+        if (i % 4 === 0) console.log('smoke popup at:', u.split('?')[0], pw.webContents.isLoading() ? '(loading)' : '');
         if (/^https:\/\/accounts\.google\.com\//.test(u) && !pw.webContents.isLoading()) {
           g = await pw.webContents.executeJavaScript('({ url: location.href.split("?")[0], email: !!document.querySelector("input[type=email]"), text: document.body.innerText.slice(0, 300) })').catch(() => null);
-          if (g && !g.email && !/rejected|disallowed/.test(g.url)) g = null; // ainda carregando
+          if (g && !g.email && !/rejected|disallowed/.test(g.url)) { if (i % 4 === 0) console.log('smoke google page:', JSON.stringify(g)); g = null; } // ainda carregando
         }
       }
       console.log('smoke google:', JSON.stringify(g));
