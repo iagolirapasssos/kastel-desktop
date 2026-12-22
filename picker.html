@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self' file:">
+<title>Kastel</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1012;--pn:#16191c;--pn2:#1d2124;--ln:#2a2f34;--ink:#ebe8e2;--mu:#8e959c;--rec:#ff3b2f;--rec2:#ff5b50}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--pn);color:var(--ink);font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}
+header{padding:14px 16px 6px}h1{margin:0;font-size:18px;letter-spacing:-.01em}p{margin:4px 0 0;color:var(--mu);font-size:13px}
+.tabs{display:flex;gap:6px;padding:8px 16px}
+.tabs button,.bar button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--pn2);border-radius:8px;min-height:34px;padding:0 12px}
+.tabs button[aria-selected=true]{border-color:var(--rec2);background:#3a1714}
+main{flex:1;overflow:auto;padding:8px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-content:start}
+.it{display:flex;flex-direction:column;gap:6px;padding:8px;border:2px solid var(--ln);border-radius:10px;background:var(--pn2);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.it:hover{border-color:var(--mu)}.it[aria-pressed=true]{border-color:var(--rec)}
+.it .th{aspect-ratio:16/9;background:#0b0c0e;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mu)}
+.it img{width:100%;height:100%;object-fit:contain}
+.it span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{grid-column:1/-1;color:var(--mu);padding:30px 0;text-align:center}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--ln);flex-wrap:wrap}
+.bar label{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:13px}
+.bar input{accent-color:var(--rec2);width:17px;height:17px}
+.bar .go{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:700}
+.bar .go:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--rec2);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1 id="t"></h1><p id="h"></p></header>
+<div class="tabs" role="tablist"><button role="tab" data-k="screen" aria-selected="true" id="tS"></button><button role="tab" data-k="window" aria-selected="false" id="tW"></button></div>
+<main id="list" aria-live="polite"></main>
+<div class="bar"><label id="aw" hidden><input type="checkbox" id="audio" checked><span id="aL"></span></label><span id="sp" style="margin-right:auto"></span><button id="cancel"></button><button class="go" id="ok" disabled></button></div>
+<script src="picker.js"></script>
+</body>
+</html>
