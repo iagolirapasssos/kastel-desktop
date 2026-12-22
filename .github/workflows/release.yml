@@ -63,7 +63,7 @@ jobs:
           - os: windows-latest
             target: --win
             files: Kastel-Windows-Setup.exe Kastel-Windows-Portable.exe
-          - os: macos-latest
+          - os: macos-15-intel
             target: --mac
             files: Kastel-macOS.dmg
           - os: ubuntu-latest
